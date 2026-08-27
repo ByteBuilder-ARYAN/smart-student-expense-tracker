@@ -94,6 +94,7 @@ function render() {
     renderList();
     drawPieChart();
     drawBarChart();
+    updateBudget();
 }
 
 function renderList() {
@@ -205,3 +206,191 @@ function drawBarChart() {
 }
 
 render();
+// ===============================
+// EXTRA FEATURES
+// ===============================
+
+// Monthly Budget
+let budget = parseFloat(localStorage.getItem('monthlyBudget')) || 0;
+
+function setBudget() {
+    let value = parseFloat($('budgetInput').value);
+
+    if (!value || value <= 0) {
+        alert('Please enter a valid budget.');
+        return;
+    }
+
+    budget = value;
+
+    localStorage.setItem('monthlyBudget', budget);
+
+    $('budgetInput').value = '';
+
+    updateBudget();
+
+    alert('Monthly budget saved!');
+}
+
+function updateBudget() {
+    let now = new Date();
+
+    let monthExpenses = expenses
+        .filter(e => {
+            let d = new Date(e.date);
+
+            return (
+                d.getMonth() === now.getMonth() &&
+                d.getFullYear() === now.getFullYear()
+            );
+        })
+        .reduce((sum, e) => sum + e.amount, 0);
+
+    let remaining = budget - monthExpenses;
+
+    $('budgetAmount').textContent = '₹' + budget;
+    $('remainingBudget').textContent = '₹' + remaining;
+
+    if (remaining < 0) {
+        $('remainingBudget').style.color = 'red';
+    } else {
+        $('remainingBudget').style.color = 'green';
+    }
+}
+
+
+// Search + Category Filter
+function filterExpenses() {
+
+    let search =
+        $('searchInput').value.toLowerCase();
+
+    let category =
+        $('filterCategory').value;
+
+    let list = $('expenseList');
+
+    list.innerHTML = '';
+
+    let filtered = expenses.filter(e => {
+
+        let matchesSearch =
+            e.desc.toLowerCase().includes(search);
+
+        let matchesCategory =
+            category === 'All' ||
+            e.category === category;
+
+        return matchesSearch && matchesCategory;
+    });
+
+    filtered
+        .sort((a, b) =>
+            new Date(b.date) - new Date(a.date)
+        )
+        .forEach(e => {
+
+            let div = document.createElement('div');
+
+            div.className = 'expense-item';
+
+            div.innerHTML = `
+                <div class="expense-info">
+                    <h4>${e.desc}</h4>
+                    <p>${e.category} • ${e.date}</p>
+                </div>
+
+                <div style="display:flex;align-items:center">
+                    <span class="expense-amount">
+                        ₹${e.amount}
+                    </span>
+
+                    <div class="expense-actions">
+                        <button onclick="editExpense(${e.id})">
+                            ✏️
+                        </button>
+
+                        <button onclick="deleteExpense(${e.id})">
+                            🗑️
+                        </button>
+                    </div>
+                </div>
+            `;
+
+            list.appendChild(div);
+        });
+
+    if (filtered.length === 0) {
+        list.innerHTML =
+            '<p style="text-align:center;color:#888;padding:20px;">No expenses found.</p>';
+    }
+}
+
+
+// Export Expenses to CSV
+function exportCSV() {
+
+    if (expenses.length === 0) {
+        alert('No expenses to export.');
+        return;
+    }
+
+    let csv =
+        'Description,Amount,Category,Date\n';
+
+    expenses.forEach(e => {
+
+        csv += `"${e.desc}",${e.amount},"${e.category}","${e.date}"\n`;
+
+    });
+
+    let blob = new Blob(
+        [csv],
+        { type: 'text/csv' }
+    );
+
+    let url = URL.createObjectURL(blob);
+
+    let a = document.createElement('a');
+
+    a.href = url;
+    a.download = 'expense-report.csv';
+
+    a.click();
+
+    URL.revokeObjectURL(url);
+}
+
+
+// Clear All Expenses
+function clearAllExpenses() {
+
+    if (expenses.length === 0) {
+        alert('There are no expenses to delete.');
+        return;
+    }
+
+    let confirmDelete =
+        confirm(
+            'Are you sure you want to delete ALL expenses?'
+        );
+
+    if (!confirmDelete) {
+        return;
+    }
+
+    expenses = [];
+
+    localStorage.setItem(
+        'expenses',
+        JSON.stringify(expenses)
+    );
+
+    render();
+
+    updateBudget();
+}
+
+
+// Load budget when page opens
+updateBudget();

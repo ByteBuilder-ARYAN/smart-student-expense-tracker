@@ -41,11 +41,56 @@
                 <option value="Other">Other</option>
             </select>
             <input type="date" id="dateInput">
-            <button onclick="save()">Save</button>
+            <button onclick="saveExpense()">Save</button>
             <button class="cancel-btn" id="cancelBtn" onclick="cancel()" style="display:none">Cancel</button>
         </div>
 
         <div class="chart-section">
+            <div class="budget-section">
+    <h3>💰 Monthly Budget</h3>
+
+    <input
+        type="number"
+        id="budgetInput"
+        placeholder="Enter monthly budget"
+    >
+
+    <button onclick="setBudget()">Set Budget</button>
+
+    <div class="budget-info">
+        <p>Budget: <strong id="budgetAmount">₹0</strong></p>
+        <p>Remaining: <strong id="remainingBudget">₹0</strong></p>
+    </div>
+</div>
+
+<div class="filter-section">
+    <h3>🔍 Search & Filter</h3>
+
+    <input
+        type="text"
+        id="searchInput"
+        placeholder="Search expenses..."
+        oninput="filterExpenses()"
+    >
+
+    <select id="filterCategory" onchange="filterExpenses()">
+        <option value="All">All Categories</option>
+        <option value="Food">Food</option>
+        <option value="Travel">Travel</option>
+        <option value="Rent">Rent</option>
+        <option value="Shopping">Shopping</option>
+        <option value="Bills">Bills</option>
+        <option value="Other">Other</option>
+    </select>
+</div>
+
+<div class="action-section">
+    <button onclick="exportCSV()">📥 Export CSV</button>
+    <button onclick="clearAllExpenses()">🗑️ Clear All</button>
+</div>
+
+<div class="chart-section">
+    <h3>Category Breakdown</h3>
             <h3>Category Breakdown</h3>
             <canvas id="chart" width="300" height="300"></canvas>
             <div id="chartLegend" class="legend"></div>
