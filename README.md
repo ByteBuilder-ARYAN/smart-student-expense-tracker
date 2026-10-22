@@ -79,12 +79,11 @@ Feel free to fork the repository and submit a pull request.
 
 ### 👤 Author
 
-**Nitish Kumar**  
+**Aryan Arora**  
 B.Tech CSE (AI & ML)  
 Aspiring Data Scientist & Web Developer  
-
-📌 GitHub: https://github.com/Nitishkumar1412 
-📌 LinkedIn: https://www.linkedin.com/in/nitish-kumar-2908sv1412/
+ 
+📌 LinkedIn: https://www.linkedin.com/in/aryan-arora423/
 
 ## 🙏 Thank You
 Thank you for taking the time to explore this project.  
